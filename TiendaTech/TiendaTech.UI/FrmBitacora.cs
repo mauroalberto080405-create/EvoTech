@@ -53,19 +53,22 @@ public class FrmBitacora : FormBase
         {
             var lista = _service.Listar(_dtpDesde.Value, _dtpHasta.Value);
             _grid.DataSource = lista;
-            int fallidos = lista.Count(r => r.Evento != BitacoraService.InicioExitoso);
+            int exitosos = lista.Count(r => r.Evento == BitacoraService.InicioExitoso);
+            int cierres = lista.Count(r => r.Evento == BitacoraService.CierreSesion);
+            int fallidos = lista.Count - exitosos - cierres;
             _lblResumen.Text = lista.Count == 0
                 ? "No hay intentos de inicio de sesión en ese rango."
-                : $"{lista.Count} intento(s): {lista.Count - fallidos} exitoso(s), {fallidos} fallido(s).";
+                : $"{exitosos + fallidos} intento(s): {exitosos} exitoso(s), {fallidos} fallido(s) · {cierres} cierre(s) de sesión.";
         }
         catch (ArgumentException ex) { UiHelper.Error(ex.Message); }
         catch (Exception ex) { UiHelper.ErrorBd(ex); }
     }
 
-    // Intentos fallidos en rojo
+    // Intentos fallidos en rojo; cierres de sesión en gris
     private void PintarEvento(object? sender, DataGridViewCellFormattingEventArgs e)
     {
-        if (e.RowIndex >= 0 && _grid.Rows[e.RowIndex].DataBoundItem is RegistroBitacora r && r.Evento != BitacoraService.InicioExitoso)
-            e.CellStyle.ForeColor = Color.Firebrick;
+        if (e.RowIndex < 0 || e.CellStyle == null || _grid.Rows[e.RowIndex].DataBoundItem is not RegistroBitacora r) return;
+        if (r.Evento == BitacoraService.CierreSesion) e.CellStyle.ForeColor = Tema.Gris;
+        else if (r.Evento != BitacoraService.InicioExitoso) e.CellStyle.ForeColor = Color.Firebrick;
     }
 }

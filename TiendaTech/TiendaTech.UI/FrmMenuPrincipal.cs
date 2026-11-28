@@ -9,14 +9,16 @@ public class FrmMenuPrincipal : FormBase
 {
     private readonly IServiceProvider _provider;
     private readonly ISesion _sesion;
+    private readonly IBitacoraService _bitacora;
 
     // El login lo revisa al cerrarse el menú: true = volver al login, false = salir del programa
     public bool CerroSesion { get; private set; }
 
-    public FrmMenuPrincipal(IServiceProvider provider, ISesion sesion, IConexionFactory bd)
+    public FrmMenuPrincipal(IServiceProvider provider, ISesion sesion, IConexionFactory bd, IBitacoraService bitacora)
     {
         _provider = provider;
         _sesion = sesion;
+        _bitacora = bitacora;
         var usuario = sesion.UsuarioActual;
         bool esAdmin = usuario?.Rol == "Administrador";
 
@@ -41,6 +43,7 @@ public class FrmMenuPrincipal : FormBase
         Opcion<FrmReporteVentas>("Reporte de ventas", 30, 220);
         Opcion<FrmClientes>("Clientes", 30, 270);
         Opcion<FrmUsuarios>("Usuarios", 30, 320).Enabled = esAdmin;
+        Opcion<FrmBitacora>("Bitácora de accesos", 30, 370).Enabled = esAdmin;   // T4 - Fabricio
 
         // Columna derecha: inventario y compras
         Opcion<FrmProductos>("Productos", 270, 120);
@@ -60,6 +63,10 @@ public class FrmMenuPrincipal : FormBase
     private void BtnCerrarSesion_Click(object? sender, EventArgs e)
     {
         if (!UiHelper.Confirmar("¿Desea cerrar sesión?")) return;
+
+        // Bitácora (T4): se registra quién cerró sesión. Si falla, igual se cierra la sesión.
+        try { _bitacora.Registrar(_sesion.UsuarioActual?.NombreUsuario ?? "", BitacoraService.CierreSesion); }
+        catch (Exception) { /* registro auxiliar: no impide cerrar sesión */ }
 
         _sesion.Cerrar();
         CerroSesion = true;
