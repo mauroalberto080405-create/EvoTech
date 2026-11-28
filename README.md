@@ -41,3 +41,13 @@ Para comparar las versiones: `git diff v1.0-T2 v2.0-T3 --stat`
 ## Cómo contribuir
 
 Ver [docs/GUIA_GIT.md](docs/GUIA_GIT.md): cada mejora se trabaja en su propia rama y entra a `main` mediante un pull request que revisa el líder.
+
+
+<img width="791" height="611" alt="image" src="https://github.com/user-attachments/assets/a82d59a1-c8b8-4357-a590-bc4e0328daaf" />
+
+<img width="1905" height="928" alt="image" src="https://github.com/user-attachments/assets/0cc3c742-914d-4e80-8aff-2735b6f1683f" />
+<img width="1910" height="932" alt="image" src="https://github.com/user-attachments/assets/179a61aa-d185-4e5c-bb62-c1613078e5bd" />
+<img width="1910" height="937" alt="image" src="https://github.com/user-attachments/assets/b4fdc49f-6e22-4573-acce-7dad2b67f8f4" />
+<img width="1899" height="937" alt="image" src="https://github.com/user-attachments/assets/71028b09-9321-4c34-a3b7-ccf565e12826" />
+
+
