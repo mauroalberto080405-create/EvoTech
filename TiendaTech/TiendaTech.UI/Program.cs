@@ -42,6 +42,7 @@ static class Program
         services.AddSingleton<IReposicionRepository, ReposicionSqlRepository>();
         services.AddSingleton<IKardexRepository, KardexSqlRepository>();
         services.AddSingleton<IBitacoraRepository, BitacoraSqlRepository>();   // Fabricio
+        services.AddSingleton<IIndicadoresRepository, IndicadoresSqlRepository>(); // Alonso
 
         // 3. Business: servicios y regla de descuento
         //    OCP: cambiar por SinDescuento, o por: services.AddSingleton<IDescuento>(new DescuentoCampania(0.10m));
@@ -59,6 +60,7 @@ static class Program
         services.AddTransient<IReposicionService, ReposicionService>();
         services.AddTransient<IKardexService, KardexService>();
         services.AddTransient<IBitacoraService, BitacoraService>();            // Fabricio (AuthService lo usa para registrar los accesos)
+        services.AddTransient<IIndicadoresService, IndicadoresService>();      // Alonso
 
         // 4. UI: las 12 pantallas
         services.AddTransient<FrmLogin>();            // 1
@@ -76,6 +78,7 @@ static class Program
         // Pantallas nuevas (T4)
         services.AddTransient<FrmPedidoReposicion>(); // Mauro: pedido de reposición por proveedor
         services.AddTransient<FrmBitacora>();         // Fabricio: bitácora de accesos
+        services.AddTransient<FrmPanelIndicadores>(); // Alonso: panel de indicadores
         // Mirella (comprobante), Rogelio (kardex) y Castillo (ficha del cliente) se abren desde
         // sus pantallas con "new", por eso no necesitan registrarse aquí.
 
