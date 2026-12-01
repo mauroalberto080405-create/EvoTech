@@ -14,6 +14,7 @@ public class BitacoraService : IBitacoraService
     public const string InicioExitoso = "Inicio exitoso";
     public const string ClaveIncorrecta = "Clave incorrecta";
     public const string UsuarioNoExiste = "Usuario no existe";
+    public const string CierreSesion = "Cierre de sesión"; // lo registra el menú principal (integración del líder)
     private const int MaxUsuario = 50; // lo escrito en el login se recorta para no guardar textos enormes
 
     private readonly IBitacoraRepository _repo;
