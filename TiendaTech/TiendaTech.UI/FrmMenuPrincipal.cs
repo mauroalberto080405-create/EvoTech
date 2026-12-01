@@ -9,19 +9,21 @@ public class FrmMenuPrincipal : FormBase
 {
     private readonly IServiceProvider _provider;
     private readonly ISesion _sesion;
+    private readonly IBitacoraService _bitacora;
 
     // El login lo revisa al cerrarse el menú: true = volver al login, false = salir del programa
     public bool CerroSesion { get; private set; }
 
-    public FrmMenuPrincipal(IServiceProvider provider, ISesion sesion, IConexionFactory bd)
+    public FrmMenuPrincipal(IServiceProvider provider, ISesion sesion, IConexionFactory bd, IBitacoraService bitacora)
     {
         _provider = provider;
         _sesion = sesion;
+        _bitacora = bitacora;
         var usuario = sesion.UsuarioActual;
         bool esAdmin = usuario?.Rol == "Administrador";
 
         Text = "EvoTech - Menú principal";
-        ClientSize = new Size(520, 430);
+        ClientSize = new Size(520, 530);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
@@ -41,6 +43,7 @@ public class FrmMenuPrincipal : FormBase
         Opcion<FrmReporteVentas>("Reporte de ventas", 30, 220);
         Opcion<FrmClientes>("Clientes", 30, 270);
         Opcion<FrmUsuarios>("Usuarios", 30, 320).Enabled = esAdmin;
+        Opcion<FrmBitacora>("Bitácora de accesos", 30, 370).Enabled = esAdmin;   // T4 - Fabricio
 
         // Columna derecha: inventario y compras
         Opcion<FrmProductos>("Productos", 270, 120);
@@ -48,17 +51,23 @@ public class FrmMenuPrincipal : FormBase
         Opcion<FrmProveedores>("Proveedores", 270, 220).Enabled = esAdmin;
         Opcion<FrmCompras>("Aumentar stock", 270, 270).Enabled = esAdmin;
         Opcion<FrmHistorialCompras>("Historial de compras", 270, 320);
+        Opcion<FrmPedidoReposicion>("Pedido de reposición", 270, 370).Enabled = esAdmin;  // T4 - Mauro
+        Opcion<FrmPanelIndicadores>("Panel de indicadores", 270, 420);                    // T4 - Alonso
 
         var btnCerrar = UiHelper.Boton(this, "Cerrar sesión", 390, 18, 110, 30, color: Tema.Gris);
         btnCerrar.Click += BtnCerrarSesion_Click;
 
-        var lblBd = UiHelper.Etiqueta(this, $"● Base de datos conectada: {bd.Descripcion}", 30, 395);
+        var lblBd = UiHelper.Etiqueta(this, $"● Base de datos conectada: {bd.Descripcion}", 30, 495);
         lblBd.ForeColor = Color.ForestGreen;
     }
 
     private void BtnCerrarSesion_Click(object? sender, EventArgs e)
     {
         if (!UiHelper.Confirmar("¿Desea cerrar sesión?")) return;
+
+        // Bitácora (T4): se registra quién cerró sesión. Si falla, igual se cierra la sesión.
+        try { _bitacora.Registrar(_sesion.UsuarioActual?.NombreUsuario ?? "", BitacoraService.CierreSesion); }
+        catch (Exception) { /* registro auxiliar: no impide cerrar sesión */ }
 
         _sesion.Cerrar();
         CerroSesion = true;

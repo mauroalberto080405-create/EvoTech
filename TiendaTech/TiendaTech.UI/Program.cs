@@ -39,6 +39,10 @@ static class Program
         services.AddSingleton<IVentaRepository, VentaSqlRepository>();
         services.AddSingleton<ICompraRepository, CompraSqlRepository>();
         services.AddSingleton<IReporteRepository, ReporteSqlRepository>();
+        services.AddSingleton<IReposicionRepository, ReposicionSqlRepository>();
+        services.AddSingleton<IKardexRepository, KardexSqlRepository>();
+        services.AddSingleton<IBitacoraRepository, BitacoraSqlRepository>();   // Fabricio
+        services.AddSingleton<IIndicadoresRepository, IndicadoresSqlRepository>(); // Alonso
 
         // 3. Business: servicios y regla de descuento
         //    OCP: cambiar por SinDescuento, o por: services.AddSingleton<IDescuento>(new DescuentoCampania(0.10m));
@@ -53,6 +57,10 @@ static class Program
         services.AddTransient<ICompraService, CompraService>();
         services.AddTransient<IUsuarioService, UsuarioService>();
         services.AddTransient<IReporteService, ReporteService>();
+        services.AddTransient<IReposicionService, ReposicionService>();
+        services.AddTransient<IKardexService, KardexService>();
+        services.AddTransient<IBitacoraService, BitacoraService>();            // Fabricio (AuthService lo usa para registrar los accesos)
+        services.AddTransient<IIndicadoresService, IndicadoresService>();      // Alonso
 
         // 4. UI: las 12 pantallas
         services.AddTransient<FrmLogin>();            // 1
@@ -67,6 +75,12 @@ static class Program
         services.AddTransient<FrmHistorialVentas>();  // 10
         services.AddTransient<FrmHistorialCompras>(); // 11
         services.AddTransient<FrmReporteVentas>();    // 12
+        // Pantallas nuevas (T4)
+        services.AddTransient<FrmPedidoReposicion>(); // Mauro: pedido de reposición por proveedor
+        services.AddTransient<FrmBitacora>();         // Fabricio: bitácora de accesos
+        services.AddTransient<FrmPanelIndicadores>(); // Alonso: panel de indicadores
+        // Mirella (comprobante), Rogelio (kardex) y Castillo (ficha del cliente) se abren desde
+        // sus pantallas con "new", por eso no necesitan registrarse aquí.
 
         var provider = services.BuildServiceProvider();
         Application.Run(provider.GetRequiredService<FrmLogin>());
